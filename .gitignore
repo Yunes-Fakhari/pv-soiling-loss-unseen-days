@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+outputs/*
+!outputs/README.md
+data/raw/*
+!data/raw/README.md
+data/processed/*
+!data/processed/README.md
+data/processed_no_clahe/

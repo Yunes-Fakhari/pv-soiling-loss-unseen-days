@@ -1,30 +1,53 @@
 {
-  "method": "PBI-Loss",
-  "validation_date": "2026-11-24",
-  "raw_images_scanned": 45754,
-  "raw_images_processed": 11632,
-  "acquisition_days": 15,
-  "diagnostic_n": 9902,
-  "primary_metric_checks": 32,
-  "archived_features_max_metric_difference": 0.0,
-  "raw_images_max_metric_difference": 9.158111539009361e-06,
-  "raw_tolerance": 5e-05,
-  "diagnostic_membership_matches_archive": true,
-  "raw_images_with_exact_archived_cell_shares": 11288,
-  "maximum_cell_share_difference": 0.037109375,
-  "unit_tests_passed": 11,
-  "single_image_json_and_visuals_checked": true,
-  "single_image_pbi": 0.2866443452380953,
-  "single_image_prediction": 0.40212648016757474,
-  "random_day_training_cli_checked": true,
-  "deployment_training_cli_checked": true,
-  "saved_prediction_evaluation_cli_checked": true,
-  "all_seven_component_variants_recalculated": true,
-  "ablation_note": "The supplied component CSV contains recalculated unrounded scores. Some historical rounded Table II entries differ in their last digits; these values were not forced to match.",
-  "tested_dependencies": {
-    "numpy": "2.3.5",
-    "pandas": "3.0.1",
-    "Pillow": "13.0.0",
-    "opencv-python-headless": "5.1.0.95"
+  "source_commit": "56498da8f4c12ed78f9f4ccd8336be769d9ea2b1",
+  "evaluated_samples": 11632,
+  "clean_label_samples": 9902,
+  "max_prediction_difference_vs_manuscript_runs": {
+    "fixed_lodo": 5.551115123125783e-16,
+    "nested_lodo": 0.0
+  },
+  "paired_prediction_count": 2526,
+  "paired_predictions_rescored": true,
+  "paired_cnn_refit": false,
+  "raw_image_inference_smoke_test": true,
+  "raw_dataset_rebuild_in_this_update": true,
+  "numerical_verification_environment": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "Pillow": "12.2.0",
+    "cv2_runtime": "5.0.0"
+  },
+  "paired_pbi_refitted": true,
+  "paired_train_sha256": "6b64c10b7e72ccd0e440e7ae664e6095bb2b4dee544aefdb60fb3817f0cd1630",
+  "paired_train_count": 9596,
+  "paired_extra_images_processed": 688,
+  "max_paired_pbi_prediction_difference": 9.71445146547012e-17,
+  "raw_crosscheck": {
+    "source_frames": 45754,
+    "main_sample": 11632,
+    "stable_labels": 9902,
+    "cv2_5_0_vs_reference_cell_differences": 584,
+    "cv2_5_0_vs_reference_image_differences": 344,
+    "cv2_5_0_lodo_mse": 0.0154378602655392,
+    "cv2_5_0_lodo_clean_mse": 0.0079514700370092,
+    "max_share_difference_after_pinned_reprocessing": 7.502679033599691e-17,
+    "method": "Rebuilt the fixed pipeline from full camera frames. Reprocessed the 344 differing frames using the pinned environment. All 72 cell shares per frame then matched within 1e-12.",
+    "label_flag_differences": 0,
+    "paired_features_max_abs_difference": 7.502679033599691e-17
+  },
+  "sensitivity_cache_check": {
+    "source_images_sha256": "d1e9a870b50a417a95e1a75fc48ee8e3d674ff72b946a8cca57759711024801c",
+    "source_frame_count": 11632,
+    "full_frame_checks": 90,
+    "variant_count": 17,
+    "source_version": {
+      "numpy": "2.3.5",
+      "pandas": "3.0.1",
+      "opencv": "5.1.0",
+      "pillow": "13.0.0"
+    },
+    "source_cells_verified": 14237568,
+    "all_variants_reextracted_for_all_images": false,
+    "validation_sample": "Six full camera frames per acquisition day, random_state=42. All 17 feature variants matched."
   }
 }

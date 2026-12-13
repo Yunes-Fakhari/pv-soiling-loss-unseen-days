@@ -1,0 +1,9 @@
+{
+  "blockage": [0.5, 0.6, 0.7, 0.8, 0.9],
+  "clip_limits": [1.0, 2.0, 3.0, 4.0],
+  "tile_sizes": [2, 4, 8],
+  "mask_thresholds": [0.5, 0.6, 0.7, 0.8, 0.9],
+  "seeds": [42, 7, 123],
+  "bootstrap_repeats": 5000,
+  "bootstrap_seed": 20261204
+}

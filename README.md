@@ -7,7 +7,7 @@ loss = clip(a * PBI^0.7 + b * PBI^0.7 * sun(hour) + c, 0, 1)
 sun(hour) = max(0, sin(pi * (hour - 6) / 12.5))
 ```
 
-Training fits only `a`, `b`, and `c` by ordinary least squares. No neural network or GPU is required. The archived MobileNet comparison model is separate from this implementation.
+Training fits only `a`, `b`, and `c` by ordinary least squares. No neural network or GPU is required. The fixed configuration uses a 0.7 foreground mask threshold and caps a cell score at 90% covered area. The public implementation fits PBI-Loss. It evaluates the comparison model from its saved test predictions.
 
 [راهنمای فارسی](docs/README_FA.md)
 
@@ -18,12 +18,12 @@ configs/             Dataset paths and published method settings
 data/                Dataset preparation script
   raw/               Put the original PanelImages directory here
   processed/         Generated metadata and image features
-  reference/         Archived cell shares for numerical reproduction
+  reference/         Reference cell shares for numerical reproduction
 src/pbi_loss/        Rectification, segmentation, regional index and regression
 training/            Coefficient fitting and manuscript protocols
 evaluation/          Error metrics and reproduction checks
 inference/           Prediction for a new image and timestamp
-models/              Two fitted, small JSON coefficient files
+models/              Three fitted JSON coefficient files
 results/paper/       Expected manuscript metrics and verification record
 tests/               Numerical, data-split and inference checks
 outputs/             Generated models, splits, predictions and metrics
@@ -45,7 +45,7 @@ python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps
 ```
 
-`requirements-tested.txt` records the dependency versions used for the supplied verification. For an exact environment, install that file instead of `requirements.txt`.
+`requirements-tested.txt` records the dependency versions from the original image extraction. For the numerical rerun environment, see `results/paper/verification.json`.
 
 ## Dataset and image processing
 
@@ -99,21 +99,30 @@ This last command has no held-out test set and produces no test accuracy claim.
 
 ## Reproduce the manuscript
 
-From newly processed images:
+For matching image extraction, use Python 3.12 and `python -m pip install -r requirements-tested.txt`. The following commands reproduce Tables I–IV from cell shares and paired test predictions stored in the repository. Images are obtained separately from DeepSolarEye.
 
 ```bash
-python training/run_protocols.py --output outputs/paper
-python evaluation/verify_paper.py --summary outputs/paper/metrics_summary.csv --atol 0.00005
+python training/run_protocols.py --features data/reference/paper_features.csv.gz
+python evaluation/sensitivity.py
+python evaluation/ablation.py --features data/reference/paper_features.csv.gz --no-clahe-features data/reference/no_clahe_features.csv.gz
+python evaluation/compare_mobilenet.py
+python evaluation/verify_paper.py --all-tables
 ```
 
-For a quick numerical reproduction without downloading images, use the supplied archived cell-share file:
+| Test | Images | MSE |
+| --- | ---: | ---: |
+| Fixed LODO | 11,632 | 0.01544 |
+| Fixed LODO, clean labels | 9,902 | 0.00795 |
+| Nested LODO | 11,632 | 0.01554 |
+| Nested LODO, clean labels | 9,902 | 0.00800 |
+| Paired test, PBI-Loss | 2,526 | 0.01199 |
+| Paired test, MobileNet v1-based CNN | 2,526 | 0.01445 |
 
-```bash
-python training/run_protocols.py --features data/reference/paper_features.csv.gz --output outputs/reference
-python evaluation/verify_paper.py --summary outputs/reference/metrics_summary.csv
-```
+The sensitivity command refits the three regression coefficients and repeats the nested selection using only days in each outer training set. The cell-share cache contains features, timestamps and evaluation labels. To repeat feature extraction, prepare the dataset as shown above and add `--data-root` and `--features data/processed/features.csv.gz` to the sensitivity command.
 
-The archive contains 72 cell shares per sampled image, timestamps, loss labels and the diagnostic-subset flag. It contains no images or learned predictions. Training and prediction are recalculated. This numerical check alone does not exercise raw-image preprocessing. See [reproduction details](docs/REPRODUCIBILITY.md) for precision, subset definitions and the distinction between these checks.
+The comparison command verifies the original training list, refits PBI-Loss on 9,596 images, and predicts the 2,526 test images. It checks every prediction against the original run. The CNN side uses saved predictions from a residual model based on MobileNet v1. The CNN training program and checkpoint are external. To process the paired split from raw images, use `python evaluation/compare_mobilenet.py --data-root data/raw --workers 4`.
+
+`fixed_days` uses the 30-second sample. The paired comparison uses its own exact training and test lists, with 9,596 and 2,526 images. See [reproduction details](docs/REPRODUCIBILITY.md) for split rules and precision.
 
 ## Predict one image
 

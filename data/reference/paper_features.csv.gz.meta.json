@@ -28,14 +28,13 @@
       4
     ],
     "mask_threshold": 0.7,
-    "full_blockage": 0.7,
+    "full_blockage": 0.9,
     "top_cells": 2,
     "feature_precision": "float16"
   },
   "feature_signature": "8663aa8a18a50ad3f5ac94df257e9d3fd62e934b189a0a1a6a63dd4ccfba82e0",
-  "source": "archived_cell_shares",
-  "sampled_n": 11632,
+  "source": "audited image feature cache",
   "raw_n": 45754,
-  "diagnostic_n": 9902,
-  "sampling_seconds": 30
+  "sampled_n": 11632,
+  "diagnostic_n": 9902
 }

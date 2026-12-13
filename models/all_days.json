@@ -2,9 +2,9 @@
   "schema_version": 1,
   "method": "PBI-Loss",
   "coefficients": {
-    "a": 0.5758337790796095,
-    "b": 0.24231753820872556,
-    "c": 0.0662256618499242
+    "a": 0.6385980512692531,
+    "b": 0.23968867805908164,
+    "c": 0.0693482185475881
   },
   "model": {
     "exponent": 0.7,
@@ -39,7 +39,7 @@
       4
     ],
     "mask_threshold": 0.7,
-    "full_blockage": 0.7,
+    "full_blockage": 0.9,
     "top_cells": 2,
     "feature_precision": "float16"
   },

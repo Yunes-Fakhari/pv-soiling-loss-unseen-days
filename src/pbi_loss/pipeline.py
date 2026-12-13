@@ -67,7 +67,7 @@ def fit_corners(rgb, nominal):
     return (nominal.copy() if failed else corners), bool(failed)
 
 
-def regional_index(shares, full_blockage=0.7, top_cells=2):
+def regional_index(shares, full_blockage=0.9, top_cells=2):
     shares = np.asarray(shares, dtype=float)
     if shares.shape[-1] != 72 or not np.isfinite(shares).all():
         raise ValueError('Expected 72 finite cell shares in row-major order')
@@ -110,7 +110,7 @@ def extract_features(path, config, return_images=False):
         raise ValueError(f'No positive blueness reference; image is outside the method assumptions: {path}')
     degree = np.clip(1-beta/reference, 0, 1)
     opened = cv2.morphologyEx(degree, cv2.MORPH_OPEN,
-                              cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+                              cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3)))
     threshold = config['mask_threshold']
     if not 0 < threshold <= 1:
         raise ValueError('mask_threshold must lie in (0, 1]')

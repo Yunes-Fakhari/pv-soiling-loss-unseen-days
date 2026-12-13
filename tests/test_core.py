@@ -16,14 +16,21 @@ from pbi_loss.protocols import make_folds
 class CoreTests(unittest.TestCase):
     def test_region_layout(self):
         shares = np.zeros((12, 6))
-        shares[0, :2] = 0.7
+        shares[0, :2] = 0.9
         self.assertAlmostEqual(float(regional_index(shares.ravel())), 1/3)
-        shares[0, 1], shares[0, 2] = 0, 0.7
+        shares[0, 1], shares[0, 2] = 0, 0.9
         self.assertAlmostEqual(float(regional_index(shares.ravel())), 1/3)
-        shares[0, :4] = 0.7
+        shares[0, :4] = 0.9
         self.assertAlmostEqual(float(regional_index(shares.ravel())), 2/3)
         self.assertEqual(float(regional_index(np.ones(72))), 1)
         self.assertEqual(float(regional_index(np.zeros(72))), 0)
+
+    def test_fixed_blockage_and_pixel_mask_are_distinct(self):
+        processing = DEFAULTS['processing']
+        self.assertEqual(processing['mask_threshold'], 0.7)
+        self.assertEqual(processing['full_blockage'], 0.9)
+        for share, expected in ((0.45, 0.5), (0.7, 7/9), (0.9, 1.0), (0.95, 1.0)):
+            self.assertAlmostEqual(float(regional_index(np.full(72, share))), expected)
 
     def test_recovers_known_formula(self):
         rng = np.random.default_rng(9)

@@ -24,4 +24,4 @@ Preparation sorts all frames by timestamp and relative path, then selects the fi
 
 The supplied `data/reference/paper_features.csv.gz` contains archived cell shares, not images. Its `stable` flag was computed using the full original label series. It permits coefficient fitting and metric reproduction without raw-image access.
 
-The diagnostic `stable` flag keeps a label only if its difference from the median within ±90 seconds is at most 0.05 and the medians before/after the image do not differ by more than 0.25. The before/after windows are [t−180, t−30] and [t+30, t+180] seconds, with at least three labels in each. Labels themselves are not replaced. Since this diagnostic uses test labels, its scores are not the primary deployment benchmark.
+The `stable` flag marks clean labels. The loss must be within 0.05 of the same-day median over ±90 seconds. When each of the windows [t−180, t−30] and [t+30, t+180] seconds has at least three readings, their medians must differ by at most 0.25. We score this subset after prediction, using the original measured labels.

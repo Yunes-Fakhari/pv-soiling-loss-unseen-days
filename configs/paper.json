@@ -10,7 +10,7 @@
     "clahe_clip": 2.0,
     "clahe_tiles": [4, 4],
     "mask_threshold": 0.7,
-    "full_blockage": 0.7,
+    "full_blockage": 0.9,
     "top_cells": 2,
     "feature_precision": "float16"
   },

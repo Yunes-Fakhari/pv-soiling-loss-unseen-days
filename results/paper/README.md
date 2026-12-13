@@ -1,9 +1,7 @@
-# Verification records
+# Results for the paper
 
-`expected_metrics.csv` contains the previously audited primary manuscript metrics. `archived_features_metrics.csv` and `raw_image_metrics.csv` were recalculated using this package; `verification.json` records their differences and the validation scope.
+The fixed and nested LODO predictions were recalculated from cell shares. The paired comparison refits PBI-Loss on the same 9,596 training images as the CNN. It scores the predictions against the CNN outputs saved for the same 2,526 test images. The CNN was not retrained. The extra fixed-date rows in the protocol summary use the main 30-second sample.
 
-The numerical archive reproduces all 32 primary metric values within 1e−10. The complete raw-image run was checked on all 11,632 selected frames, including the same 9,902 diagnostic frames, against an absolute metric tolerance of 5e−5.
+The raw-image audit scanned 45,754 original filenames, reprocessed the 11,632 sampled camera frames and the 688 additional comparison frames, and matched every temporal-consistency flag. Two dependency environments were checked. The initial extraction produced small cell-share differences on 344 images. Reprocessing those frames with the pinned versions reproduced the reference shares. For repeatability use Python 3.12 with requirements-tested.txt.
 
-`raw_image_ablation.csv` contains the newly recalculated component scores with full precision. Some historical rounded entries of manuscript Table II differ in their last digits, especially the random-day one-cell variant and the no-CLAHE row. The code reports its computed values rather than forcing historical table values. Use this CSV when checking or updating those entries.
-
-No dataset images, MobileNet weights, or generated training directories are included in this release.
+All 11,632 source image hashes matched the original sensitivity run. The nested search refits the models from the stored feature variants. We re-extracted all 17 image processing variants for six images on each of 15 days. All variants matched for those 90 images. See verification.json for precision and scope.

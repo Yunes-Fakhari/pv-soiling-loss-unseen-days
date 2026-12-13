@@ -1,5 +1,9 @@
 # راهنمای فارسی PBI-Loss
 
+## تطبیق با مقاله
+
+تنظیم ثابت مدل، آستانهٔ ماسک ۰٫۷ و حد پوشیدگی کامل سلول ۰٫۹ است. پس از نصب وابستگی‌ها، دستورهای بخش بازتولید مقاله را در [راهنمای اصلی](../README.md#reproduce-the-manuscript) اجرا کنید. فایل ویژگی‌های مرجع برای برازش دوبارهٔ مدل و بازتولید LODO ثابت و تودرتو در دسترس است. در مقایسه با MobileNet، ضرایب PBI-Loss روی همان ۹٬۵۹۶ تصویر آموزش برازش می‌شوند و پیش‌بینی‌های هر دو روش روی ۲٬۵۲۶ تصویر آزمون مقایسه می‌شوند.
+
 این پوشه‌ها و فایل‌ها را در شاخهٔ اصلی ریپوی خود قرار دهید؛ یعنی `README.md`، `training`، `data` و `src` مستقیماً در ریشهٔ ریپو باشند. فایل ZIP را ابتدا روی رایانه استخراج کنید و محتوای پوشه را به ریپو منتقل کنید.
 
 ## پوشه‌های مهم
@@ -13,7 +17,7 @@
 | `configs` | مسیر دیتاست و پارامترهای روش |
 | `data/raw` | محل قرار دادن دیتاست خام |
 | `data/processed` | خروجی آماده‌سازی داده و استخراج ویژگی |
-| `data/reference` | ویژگی‌های آرشیوی مقاله برای بازتولید سریع اعداد |
+| `data/reference` | ویژگی‌های مرجع مقاله برای بازتولید سریع اعداد |
 | `models` | مدل‌های آمادهٔ کم‌حجم؛ سه ضریب و تنظیمات پردازش |
 | `results/paper` | اعداد مرجع مقاله و گزارش کنترل بازتولید |
 | `outputs` | نتایج آموزش و ارزیابی اجراهای جدید |
@@ -22,7 +26,7 @@
 
 ## ۱. نصب
 
-از Python نسخهٔ ۳٫۱۰ یا جدیدتر استفاده کنید. ترمینال را در ریشهٔ ریپو باز کنید:
+برای بازتولید عددی از Python نسخهٔ ۳٫۱۰ یا جدیدتر استفاده کنید. برای استخراج ویژگی از تصاویر خام مطابق با اجرای اصلی، Python نسخهٔ ۳٫۱۲ و فایل `requirements-tested.txt` را به جای `requirements.txt` در دستور نصب به کار ببرید. ترمینال را در ریشهٔ ریپو باز کنید:
 
 ```bash
 python -m venv .venv
@@ -36,7 +40,7 @@ python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps
 ```
 
-در لینوکس به جای دستور فعال‌سازی بالا از `source .venv/bin/activate` استفاده کنید. نسخه‌های دقیق محیط آزموده‌شده در `requirements-tested.txt` ثبت شده‌اند.
+در لینوکس به جای دستور فعال‌سازی بالا از `source .venv/bin/activate` استفاده کنید. نسخه‌های مرحلهٔ استخراج تصویر در `requirements-tested.txt` و نسخه‌های بازآزمایی عددی در `results/paper/verification.json` آمده‌اند.
 
 ## ۲. مسیر دیتاست
 
@@ -68,7 +72,7 @@ python training/train.py --protocol random_days --seed 42 --output outputs/rando
 
 این دستور ۱۲ روز را برای آموزش و سه روز را برای آزمون انتخاب می‌کند. مدل، فهرست دقیق تصاویر هر بخش، پیش‌بینی‌های آزمون و چهار معیار در پوشهٔ خروجی ذخیره می‌شوند.
 
-برای اجرای همهٔ پروتکل‌های مقاله:
+اجرای ارزیابی ثابت و تقسیم‌بندی‌های تصادفی با ویژگی‌های استخراج‌شده از تصاویر خام
 
 ```bash
 python training/run_protocols.py --output outputs/paper
@@ -80,9 +84,14 @@ LODO یعنی هر بار یک روز کامل از آموزش کنار گذاش
 ## ۴. بازتولید سریع بدون تصاویر
 
 ```bash
-python training/run_protocols.py --features data/reference/paper_features.csv.gz --output outputs/reference
-python evaluation/verify_paper.py --summary outputs/reference/metrics_summary.csv
+python training/run_protocols.py --features data/reference/paper_features.csv.gz
+python evaluation/sensitivity.py
+python evaluation/ablation.py --features data/reference/paper_features.csv.gz --no-clahe-features data/reference/no_clahe_features.csv.gz
+python evaluation/compare_mobilenet.py
+python evaluation/verify_paper.py --all-tables
 ```
+
+دستور آخر هر چهار جدول مقاله را کنترل می‌کند. در ارزیابی تودرتو، هر روز آزمون از انتخاب تنظیمات و برازش ضرایب کنار گذاشته می‌شود. فهرست اصلی تصاویر آموزش با اثر انگشت دیجیتال فایل کنترل می‌شود. برای شبکهٔ مبتنی بر MobileNet v1 از پیش‌بینی‌های ذخیره‌شده استفاده می‌شود. برنامهٔ آموزش و وزن‌های شبکه در بسته موجود نیستند.
 
 این مسیر از سهم آلودگی ۷۲ سلول که قبلاً ذخیره شده استفاده می‌کند؛ ضرایب و پیش‌بینی‌ها دوباره محاسبه می‌شوند. این آزمون جای اجرای پردازش تصویر از عکس خام را نمی‌گیرد. جزئیات در `docs/REPRODUCIBILITY.md` آمده است.
 
